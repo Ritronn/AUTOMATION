@@ -1,0 +1,279 @@
+{
+  "name": "Linkdin",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        16,
+        144
+      ],
+      "id": "06417425-f51c-4435-9619-251584f4b6b2",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1yZL1-D7CHGNQWa_4kfzeanz9Lom9gvIT1LqDATaXcHM",
+          "mode": "list",
+          "cachedResultName": "LinkdIn Posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yZL1-D7CHGNQWa_4kfzeanz9Lom9gvIT1LqDATaXcHM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yZL1-D7CHGNQWa_4kfzeanz9Lom9gvIT1LqDATaXcHM/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Satus",
+              "lookupValue": "To do"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        144
+      ],
+      "id": "0a2d8543-b906-4a29-b859-84dacc1aa5ba",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "JnyV3jWUVMAegvkw",
+          "name": "Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query\": \"{{ $json.Topic }}\",\n  \"topic\": \"general\",\n  \"search_depth\": \"basic\",\n  \"chunks_per_source\": 3,\n  \"max_results\": 3,\n  \"time_range\": null,\n  \"days\": 7,\n  \"include_answer\": true,\n  \"include_raw_content\": false,\n  \"include_images\": false,\n  \"include_image_descriptions\": false,\n  \"include_domains\": [],\n  \"exclude_domains\": []\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        432,
+        144
+      ],
+      "id": "23f98917-3e94-4fa9-b528-dada0c4465a6",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Article 1:{{ $json.results[0].content }}\nArticle 2:{{ $json.results[1].content }}\nArtivle 3:{{ $json.results[2].content }}",
+        "options": {
+          "systemMessage": "## Instructions\n- Read and extract the **core themes, trends, or insights** from all three articles.  \n- Identify any **common threads or overarching message**.  \n- Write a **LinkedIn post** (max 700 characters) that blends the main insights into a clear, inspiring, and professional narrative.  \n- Use an **engaging, thought-leadership tone** suitable for LinkedIn.  \n- Add **5–7 professional hashtags** that align with the post topic and industry relevance.  \n- Use **short paragraphs or line breaks** for readability.  \n- End with **1–2 thought-provoking questions** to encourage engagement.  \n- Do **not** quote or directly reference article sources — focus on **synthesizing ideas**.  \n \n\n## Output\nReturn only the final LinkedIn post in the following format:  \n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        640,
+        144
+      ],
+      "id": "b23108fe-1002-40d7-a7f4-7aeb7dcf5696",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        512,
+        352
+      ],
+      "id": "e50be6dc-6126-4cf4-8a7e-8828d7b3d002",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "mbGKNxpMaDdrYcB4",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1yZL1-D7CHGNQWa_4kfzeanz9Lom9gvIT1LqDATaXcHM",
+          "mode": "list",
+          "cachedResultName": "LinkdIn Posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yZL1-D7CHGNQWa_4kfzeanz9Lom9gvIT1LqDATaXcHM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yZL1-D7CHGNQWa_4kfzeanz9Lom9gvIT1LqDATaXcHM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Topic": "={{ $('Get row(s) in sheet').item.json.Topic }}",
+            "Satus": "done",
+            "Content": "={{ $json.output }}"
+          },
+          "matchingColumns": [
+            "Topic"
+          ],
+          "schema": [
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Satus",
+              "displayName": "Satus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Content",
+              "displayName": "Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        960,
+        144
+      ],
+      "id": "eb2f4639-448d-47f4-9527-ea36e11a26b6",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "JnyV3jWUVMAegvkw",
+          "name": "Sheets"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ddf060d8-8563-4cb0-8775-dc75354ceae2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f980e3093d3658544d65148128ff2df8f6e686d1505cc2b837612c5a183f0cbf"
+  },
+  "id": "KTW59tKhj2X2YL8I",
+  "tags": []
+}
